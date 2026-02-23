@@ -1,17 +1,23 @@
 const WebSocket = require("ws");
 
-const server = new WebSocket.Server({ port: 3000 });
+const server = new WebSocket.Server({ port: process.env.PORT || 3000 });
 
-server.on("connection", socket => {
-  console.log("Client connected");
+server.on("connection", (ws) => {
+  ws.on("message", (message) => {
+    try {
+      const data = JSON.parse(message);
 
-  socket.on("message", message => {
-    server.clients.forEach(client => {
-      if (client.readyState === WebSocket.OPEN) {
-        client.send(message.toString());
-      }
-    });
+      // Broadcast cho tất cả client
+      server.clients.forEach(client => {
+        if (client.readyState === WebSocket.OPEN) {
+          client.send(JSON.stringify(data));
+        }
+      });
+
+    } catch (e) {
+      console.log("Invalid JSON");
+    }
   });
 });
 
-console.log("Server running on port 3000");
+console.log("CloudLink server running");
